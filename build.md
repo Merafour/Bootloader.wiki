@@ -73,7 +73,7 @@
 
 2. 编译
 
-编译只需在 bootloader 的主目录执行make即可，前提是你的环境已经安装好，Linux的话 make通常都是有的，但是工具链可能需要安装。
+编译只需在 bootloader 的主目录执行make即可，前提是你的环境已经安装好，Linux的话 make通常都是有的，但是工具链可能需要安装。工具链未安装的请执行：`sudo apt-get install gcc-arm-none-eabi`进行安装。
 
 
 
