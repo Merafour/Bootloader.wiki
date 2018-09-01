@@ -1,4 +1,8 @@
 Welcome to the Bootloader wiki!
 
 
-USBS从 master_uart_on_multiple_ports创建的新的分支
+USBS从 master_uart_on_multiple_ports创建的新的分支，增加了代码加密功能，加密分为上电加密(rb1)和二次加密(rb2)，上电加密为上电时执行的加密过程，二次加密需上位机或者云端服务器运行加密算法对芯片的 ID进行加密，即二次加密至少包含三个过程：
+1.读取芯片 ID；
+2.用算法对芯片 ID加密；
+3.把加密后的信息发给芯片进行存储。
+加密算法建议采用复杂的不可你算法而且最好是私有的以确保算法的安全性。
