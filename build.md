@@ -4,9 +4,7 @@
 1. 下载源码
 
 `merafour@TheTravels:~$ mkdir github`
-
 `merafour@TheTravels:~$ cd github/`
-
 `merafour@TheTravels:~/github$ git clone https://github.com/Merafour/Bootloader.git`
 `Cloning into 'Bootloader'...`
 `remote: Counting objects: 1320, done.`
