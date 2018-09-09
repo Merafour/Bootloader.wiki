@@ -257,10 +257,10 @@
 
 另外， USBS bootloader的核心代码在  USBS 的 core目录， 升级 bootloader的代码在 USBS的 update目录。
 
+对于 bl_update，bl_update_vectors.h主要用来处理 include的路径问题，编译是相应的文件找不到请修改为正确的路径.对于 Makefile通常也不需要修改，除非你需要编译新的源文件。对于 ld文件没有了 eom，rom为 app加载地址，RAM根据实际配置即可。
 
 
-
-# 3. vectors.c
+# 4. vectors.c
 
 对于 F4，vectors.c源文件可以完全不用修改，因为 F4前 4个扇区全部都是 16K大小，USBS也是按照 16K设计的，除非你有特殊要求。
 而对于 F1芯片需要关注所使用的芯片的扇区大小，erase_code函数根据实际扇区大小选择擦除两个扇区或者一个扇区。
@@ -294,7 +294,7 @@
 
 对于 F4不使用 enc_offsetB变量，但其加密信息的存储地址依然是: `APP_LOAD_ADDRESS-0x400`，而由于其 APP引导地址为 16K故加密信息存储的其实地址为 15K。
 
-# 4. make
+# 5. make
 
 根据上面修改完了以后就可以直接 make编译代码了，编译好的代码在 `build/bl/`目录可找到。
 
