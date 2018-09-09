@@ -4,7 +4,9 @@
 1. 下载源码
 
 `merafour@TheTravels:~$ mkdir github`
+
 `merafour@TheTravels:~$ cd github/`
+
 `merafour@TheTravels:~/github$ git clone https://github.com/Merafour/Bootloader.git`
 `Cloning into 'Bootloader'...`
 `remote: Counting objects: 1320, done.`
@@ -74,6 +76,69 @@
 2. 编译
 
 编译只需在 bootloader 的主目录执行make即可，前提是你的环境已经安装好，Linux的话 make通常都是有的，但是工具链可能需要安装。工具链未安装的请执行：`sudo apt-get install gcc-arm-none-eabi`进行安装。
+但是编译的时候你可能会看到如下信息：
+
+`/home/ocean/github/Bootloader//Tools/px_mkfw.py --prototype /home/ocean/github/Bootloader/Images//px4fmu-v4.prototype --git_identity /home/ocean/github/Bootloader/ --image build/usbs_f4_bl_update/usbs_f4_bl_update.bin > build/bl/usbs_f4_bl_update.px4
+/bin/sh: 1: /home/ocean/github/Bootloader//Tools/px_mkfw.py: Permission denied
+Makefile:139: recipe for target 'usbs_f4_bl_update' failed
+make: *** [usbs_f4_bl_update] Error 126`
+
+编译出错了，是权限问题：
+
+`ocean@TheTravels:~/github/Bootloader$ ls -lh Tools/px_mkfw.py`
+`-rw-rw-rw- 1 ocean ocean 4.8K Sep  8 17:04 Tools/px_mkfw.py`
+
+我们看到确实是没有可执行权限，所以：
+
+`ocean@TheTravels:~/github/Bootloader$ chmod +x ./Tools/px_mkfw.py`
+
+我们添加一个可执行权限，然后make，最后会看到：
+
+`   text    data     bss     dec     hex filename`
+  `11980      60    8884   20924    51bc build/music_play_12Kbl/music_play_12Kbl.elf`
+  `11980      60    8884   20924    51bc build/music_play_16Kbl/music_play_16Kbl.elf`
+  `11980      60    8884   20924    51bc build/music_play_bl/music_play_bl.elf`
+  `14032      16   16384   30432    76e0 build/music_play_bl_update/music_play_bl_update.elf`
+  `14808      52   19380   34240    85c0 build/music_play_bl_update_enc/music_play_bl_update_enc.elf`
+  `10648     108    2220   12976    32b0 build/px4fmu_bl/px4fmu_bl.elf`
+  `10748     108    2220   13076    3314 build/px4fmuv2_bl/px4fmuv2_bl.elf`
+  `10780     108    2220   13108    3334 build/px4fmuv4_bl/px4fmuv4_bl.elf`
+   `4068      48    1832    5948    173c build/px4io_bl/px4io_bl.elf`
+  `11980      60    8884   20924    51bc build/usbs_f1_bl/usbs_f1_bl.elf`
+  `14032      16   16384   30432    76e0 build/usbs_f1_bl_update/usbs_f1_bl_update.elf`
+  `14808      52   19380   34240    85c0 build/usbs_f1_bl_update_enc/usbs_f1_bl_update_enc.elf`
+  `13376       0   21164   34540    86ec build/usbs_f4_bl/usbs_f4_bl.elf`
+  `18816       0   16384   35200    8980 build/usbs_f4_bl_update/usbs_f4_bl_update.elf`
+  `13368       0   21164   34532    86e4 build/usbs_px4fmuv4_bl/usbs_px4fmuv4_bl.elf`
+  `18800       0   16384   35184    8970 build/usbs_px4fmuv4_bl_update/usbs_px4fmuv4_bl_update.elf`
+   `4068      48    1832    5948    173c build/usbs_px4io_bl/usbs_px4io_bl.elf`
+
+这些都是已经移植好可以直接使用的 bootloader。我们也可以看到：
+
+`ocean@TheTravels:~/github/Bootloader$ ls -lh build/bl/`
+`total 340K`
+`-rwxrwxrwx 1 ocean ocean  12K Sep  9 02:44 music_play_12Kbl_08000000.bin`
+`-rwxrwxrwx 1 ocean ocean  16K Sep  9 02:44 music_play_16Kbl_08000000.bin`
+`-rwxrwxrwx 1 ocean ocean  12K Sep  9 02:44 music_play_bl_08000000.bin`
+`-rwxrwxrwx 1 ocean ocean  14K Sep  9 02:44 music_play_bl_update_08003000.bin`
+`-rwxrwxrwx 1 ocean ocean  15K Sep  9 02:44 music_play_bl_update_enc_08003000.bin`
+`-rw-rw-rw- 1 ocean ocean  13K Sep  9 02:44 music_play_bl_update_enc.px4`
+`-rw-rw-rw- 1 ocean ocean  13K Sep  9 02:44 music_play_bl_update.px4`
+`-rwxrwxrwx 1 ocean ocean  12K Sep  9 02:44 usbs_f1_bl_08000000.bin`
+`-rwxrwxrwx 1 ocean ocean  14K Sep  9 02:44 usbs_f1_bl_update_08003000.bin`
+`-rwxrwxrwx 1 ocean ocean  15K Sep  9 02:44 usbs_f1_bl_update_enc_08003000.bin`
+`-rw-rw-rw- 1 ocean ocean  13K Sep  9 02:44 usbs_f1_bl_update_enc.px4`
+`-rw-rw-rw- 1 ocean ocean  13K Sep  9 02:44 usbs_f1_bl_update.px4`
+`-rwxrwxrwx 1 ocean ocean  16K Sep  9 02:44 usbs_f4_bl_08000000.bin`
+`-rwxrwxrwx 1 ocean ocean  19K Sep  9 02:44 usbs_f4_bl_update_08004000.bin`
+`-rw-rw-rw- 1 ocean ocean  14K Sep  9 02:44 usbs_f4_bl_update.px4`
+`-rwxrwxrwx 1 ocean ocean  16K Sep  9 02:44 usbs_px4fmuv4_bl_08000000.bin`
+`-rwxrwxrwx 1 ocean ocean  19K Sep  9 02:44 usbs_px4fmuv4_bl_update_08004000.bin`
+`-rw-rw-rw- 1 ocean ocean  14K Sep  9 02:44 usbs_px4fmuv4_bl_update.px4`
+`-rwxrwxrwx 1 ocean ocean 4.1K Sep  9 02:44 usbs_px4io_bl_08000000.bin`
+
+通过 bin文件后面的烧录地址我们可以判断该程序是 bootloader还是用来升级 bootloader的 app，其实根据命名中的 _update也是可以判断的，在移植到你们自己的平台的时候也建议这样做。然后就是 px4文件，也是用来升级 bootloader用的，它可以通过 APM地面站进行烧录，就如同给 APM飞控刷固件一样，然后重新上电(APM地面站会发送reboot指令进行重启)等待芯片执行刚刚刷好的程序就可以更新 bootloader了。另外更新 bootloader的 app可选择对原来的 bootloader加密进行校验，以确保只对自己的设备进行更新确保自己的代码安全。
+
 
 
 
