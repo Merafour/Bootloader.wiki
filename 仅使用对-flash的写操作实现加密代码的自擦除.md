@@ -71,8 +71,33 @@ flash_program函数有四个参数，数据、长度、起始地址、最大结�
 第三个数据 0x04db2615即 License是留给 APP用的，即 app校验的加密将使用这个值，加密之后该值将被 0x00000000覆盖。
 License后面的passwd即为加密信息，分三组，每组 8WORD即 32Byte。所以处除了通过 0xFFFF0000查找还可以用中断向量表的大小__Vectors_Size减去(4*8*3+4*3)计算加密信息的起始地址，函数 get_flag实际上结合了两种方式。
 
+# 3.擦除加密代码
 
+擦除加密代码的主要代码为：
+`
+	encrypt_start = (uint32_t)(&encryption_start)&0xFFFFFFFC;
 
+	encrypt_start += 4;
+
+	encrypt_end = (uint32_t)(&encryption_end)&0xFFFFFFFC;
+
+	/**
+
+	* 这里需要保留返回指令,大小为 encryption_end函数的大小加上返回指令
+
+	* 0x08为测试值.
+
+	*/
+
+	encrypt_size = encrypt_end-encrypt_start-0x08;
+
+	memset(erase, erase_cover, sizeof(erase));
+
+	flash_program(erase, encrypt_size, encrypt_start, encrypt_end);
+`
+通过 encryption_start函数获取加密代码的起始地址，通过 encryption_end函数获取加密代码的结束地址。然后加密代码所在区域写成erase_cover，该值与MCU擦除flash之后的默认值有关，前面已经表述。0x08为保留 _encryption函数的返回代码，确保擦除之后能够正常返回，也就是代码能够正常往下继续执行。
+
+可能大家会有疑问，我如何能确保 encryption_start函数与 encryption_end函数之间正好是加密代码，而且是全部的？这在源码的注释部分有详细的描述，主要是利用三个自定义段：reset_rb1、reset_rb2、reset_rb3.可以确定的是这三个段肯定是依次存放的，因为连接器在把目标文件链接成程序时个段的存放是有一定规则的，所以我们只需要把需要擦除的代码全部放在段reset_rb2中我们就可以将其全部擦除。这个起始稍微留意一些 map文件就可以确定其存储位置。包括 _encryption函数会在段reset_rb2的末尾也可以通过 map文件确认，而且必须确保是在末尾，因为要不然的话该函数的返回代码将被擦除，也就是在加密之后程序不能继续执行，但可以通过给 flash_program函数增加一个形参控制其是否执行复位操作从而不必关心是否需要保留 _encryption函数的返回代码。
 
 
 
