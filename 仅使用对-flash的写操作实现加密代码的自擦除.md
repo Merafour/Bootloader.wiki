@@ -28,3 +28,48 @@ encrypt.c主要根据往flash中写入数据实际上是把flash中数据为 1�
 `
 
 这样在保存加密数据的时候就可以写入任意数据。
+
+# 2.加密
+
+在 [encrypt.c](https://github.com/Merafour/Bootloader/blob/USBS/USBS/encrypt.c)源文件中有详细的注释，宏 'ERASE0xFF'用于选择写0操作。核心代码如下：
+`
+	sign = (uint32_t *)(&passwd[3]);
+
+	app_sign = (uint32_t *)(&passwd[8+3]);
+
+	License = passwd[2];
+
+	// erase License
+
+	passwd[2] = erase_cover;
+
+	passwd[2] = (passwd[2]<<8)|erase_cover;
+
+	passwd[2] = (passwd[2]<<16)|erase_cover;
+
+	passwd[2] = (passwd[2]<<24)|erase_cover;
+
+	encryption_start();
+
+	encryption_end();
+
+	encoding(sign, uid);
+
+	UserLicense(app_sign, uid, License);
+
+	passwd[1] &= 0xFFFFFF00;
+
+	passwd[1] |= 0x55;
+
+	flash_program(passwd, sizeof(passwd)/4, passwd_addr, passwd_addr+512);
+`
+通过 encoding与UserLicense函数对MCU的ID进行加密，然后通过 flash_program函数把加密后的数据编程到 flash中指定区域,也就是中断向量表后面。这里使用的仍然是 USBS传统的两重加密，即 encoding的结构用于给 bootloader本身校验，UserLicense的结果用于给 app校验，实际上现在还有第三重加密，也就是该 Wiki所在 [Bootloader](https://github.com/Merafour/Bootloader/tree/USBS/USBS)实现的通过上位机计算的加密，该方式允许加密算法运行在云端所以不必担心烧录文件泄漏。
+
+flash_program函数有四个参数，数据、长度、起始地址、最大结束地址。最大结束地址主要用于防止越界。
+通过原理部分的描述我们知道在中断向量表的末端我们增加了一段数据以 0xFFFF0000开头，其中大多数是0xFFFFFFFF，0xFFFFFFFF实际上是用来占位的，也就是保证这些区域的数据与擦除之后是一致的，所以擦除之后为 0的MCU这个地方应该使用0x00000000占位，从而在我们写入加密数据的时候不需要执行擦除操作。
+
+
+
+
+
+
